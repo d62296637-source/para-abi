@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Abi - Navidad Especial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;1,400&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --pink:#b85d79; --soft:#f9d8e2; --ink:#5e3b46; --muted:#8f6b76; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center; padding:18px;
+      font-family:"Quicksand",sans-serif; color:var(--ink);
+      background:radial-gradient(circle at 15% 15%,#fbe0e8,transparent 38%),linear-gradient(135deg,#fff7f9,#fdeef3);
+      overflow-x:hidden;
+    }
+    .app { width:min(440px,100%); position:relative; z-index:2; }
+    .screen { display:none; animation:in .55s ease; }
+    .screen.active { display:block; }
+    @keyframes in { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:none } }
+    .card { background:rgba(255,255,255,.82); border:1px solid rgba(232,155,178,.5); border-radius:28px; padding:24px 20px; margin-bottom:16px; text-align:center; box-shadow:0 12px 35px rgba(184,93,121,.16); backdrop-filter:blur(10px); }
+    .script { font-family:"Great Vibes",cursive; color:var(--pink); font-size:2.8rem; line-height:1.1; }
+    .subtitle { font-family:"Playfair Display",serif; font-style:italic; color:var(--muted); margin:8px 0 18px; }
+    .lock { width:58px;height:58px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;background:#ffeaf1;border:2px solid #e89bb2; }
+    .dots { display:flex;justify-content:center;gap:12px;margin:18px; }
+    .dot { width:15px;height:15px;border-radius:50%;border:2px solid #e89bb2; }
+    .dot.fill { background:var(--pink);border-color:var(--pink); }
+    .keypad { max-width:260px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px; }
+    button { font:700 1rem "Quicksand",sans-serif; cursor:pointer; }
+    .key { height:56px;border:1px solid #efc2d0;border-radius:18px;background:white;color:var(--pink);font-size:1.25rem; }
+    .key:active { transform:scale(.94);background:var(--soft); }
+    .hint { border:0;background:none;color:var(--pink);text-decoration:underline;margin-top:15px; }
+    #hint { min-height:20px;color:var(--muted);font-size:.85rem;margin-top:8px; }
+    .envelope { width:290px;height:195px;margin:25px auto;position:relative;cursor:pointer;filter:drop-shadow(0 14px 18px rgba(184,93,121,.18)); }
+    .envelope .body { position:absolute;inset:0;border-radius:14px;background:linear-gradient(145deg,#f9d5e0,#f4c2d1);overflow:hidden; }
+    .flap { position:absolute;left:0;top:0;width:0;height:0;border-left:145px solid transparent;border-right:145px solid transparent;border-top:105px solid #eeaec1;transform-origin:top;transition:.7s;z-index:2; }
+    .seal { position:absolute;z-index:3;top:78px;left:118px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:white;font:2rem "Great Vibes",cursive;background:#a34361;border:2px solid #f7d6e0;transition:.4s; }
+    .open .flap { transform:rotateX(180deg); }
+    .open .seal { transform:scale(0);opacity:0; }
+    .label { position:absolute;bottom:24px;width:100%;text-align:center;font:1.9rem "Great Vibes",cursive;color:#7a3e51; }
+    .primary { border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#d87e99,#b85d79);color:white;box-shadow:0 8px 20px rgba(184,93,121,.25); }
+    .tree { font-size:4rem;animation:float 3s ease-in-out infinite; }
+    @keyframes float { 50% { transform:translateY(-7px) } }
+    .tree-scene { margin:18px auto 4px; }
+    .christmas-tree {
+      position:relative; width:178px; height:214px; margin:0 auto;
+      filter:drop-shadow(0 10px 14px rgba(184,93,121,.16));
+    }
+    .tree-star {
+      position:absolute; z-index:4; top:-12px; left:50%; transform:translateX(-50%);
+      color:#d0a96d; font-size:2rem; text-shadow:0 0 12px rgba(208,169,109,.7);
+      animation:twinkle 1.8s ease-in-out infinite;
+    }
+    @keyframes twinkle { 50% { transform:translateX(-50%) scale(1.18) rotate(8deg); } }
+    .tree-layer {
+      position:absolute; left:50%; transform:translateX(-50%);
+      width:0; height:0; border-left:var(--w) solid transparent; border-right:var(--w) solid transparent;
+      border-bottom:var(--h) solid var(--green); filter:drop-shadow(0 5px 3px rgba(93,116,82,.12));
+    }
+    .tree-layer.one { --w:54px; --h:72px; --green:#91ad96; top:17px; }
+    .tree-layer.two { --w:69px; --h:82px; --green:#7f9f86; top:58px; }
+    .tree-layer.three { --w:84px; --h:92px; --green:#698a72; top:105px; }
+    .tree-trunk { position:absolute; width:26px;height:35px;left:76px;bottom:0;background:#b58a6a;border-radius:4px; }
+    .tree-light {
+      position:absolute; z-index:3; width:8px;height:8px;border-radius:50%;background:#f6c9d6;
+      box-shadow:0 0 9px #fff, 0 0 13px #f6c9d6; animation:twinkle 1.4s ease-in-out infinite alternate;
+    }
+    .christmas-tree i:nth-of-type(1) { left:82px;top:82px; }
+    .christmas-tree i:nth-of-type(2) { left:55px;top:126px;animation-delay:.3s; }
+    .christmas-tree i:nth-of-type(3) { left:113px;top:145px;animation-delay:.6s; }
+    .christmas-tree i:nth-of-type(4) { left:81px;top:176px;animation-delay:.9s; }
+    .tree-gifts { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:210px;margin:-3px auto 0;position:relative;z-index:5; }
+    .countdown { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px; }
+    .time { border-radius:16px;padding:10px 4px;background:#fff1f5;border:1px solid #efc2d0; }
+    .time strong { display:block;color:var(--pink);font-size:1.35rem; }
+    .time span { font-size:.68rem;text-transform:uppercase;color:var(--muted); }
+    .music { display:flex;align-items:center;gap:16px;text-align:left; }
+    .disc { width:78px;height:78px;flex:none;border-radius:50%;border:3px solid #f7dce5;background:radial-gradient(circle,#fff 0 10%,#d87e99 11% 28%,#2e1f24 29% 32%,#4a2f38 33%);animation:spin 5s linear infinite;animation-play-state:paused; }
+    .disc.playing { animation-play-state:running; }
+    @keyframes spin { to { transform:rotate(360deg) } }
+    .music-info { flex:1;min-width:0; }
+    .music-title { color:var(--pink);font-weight:700; }
+    .music-status { color:var(--muted);font-size:.78rem;margin:4px 0 9px; }
+    .gifts { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px; }
+    .gift {
+      position:relative;height:78px;border:0;border-radius:10px;padding:0;background:var(--gift);
+      box-shadow:0 7px 12px rgba(94,59,70,.14);overflow:visible;transition:.35s;
+    }
+    .gift:before {
+      content:"";position:absolute;top:-12px;left:-1px;width:calc(100% + 2px);height:20px;
+      border-radius:7px;background:var(--lid);box-shadow:0 3px 5px rgba(94,59,70,.1);transform-origin:left bottom;transition:.45s;
+    }
+    .gift:after { content:"";position:absolute;left:50%;top:0;width:13px;height:78px;transform:translateX(-50%);background:var(--ribbon); }
+    .gift-bow { position:absolute;z-index:3;left:50%;top:-18px;transform:translateX(-50%);font-size:1.15rem;pointer-events:none;transition:.45s; }
+    .gift-name { position:absolute;z-index:4;left:4px;right:4px;bottom:-25px;color:var(--pink);font-size:.65rem;line-height:1.1; }
+    .gift.opened { transform:translateY(5px) scale(.92); }
+    .gift.opened:before { transform:translate(18px,-24px) rotate(28deg); }
+    .gift.opened .gift-bow { transform:translate(20px,-28px) rotate(35deg) scale(.7); }
+    .modal { position:fixed;z-index:20;inset:0;display:none;place-items:center;padding:20px;background:rgba(94,59,70,.45);backdrop-filter:blur(5px); }
+    .modal.open { display:grid; }
+    .modal-card { width:min(350px,100%);background:#fffafc;border:2px solid var(--soft);border-radius:26px;padding:25px;text-align:center; }
+    .modal-card h2 { font-family:"Great Vibes",cursive;color:var(--pink);font-size:2.3rem;margin:0 0 10px; }
+    .modal-card p { line-height:1.6;margin-bottom:18px; }
+    .letter { text-align:left;font-size:.94rem;line-height:1.72; }
+    .quote { border-left:4px solid var(--pink);border-radius:0 14px 14px 0;background:#fdeef4;padding:14px 16px;font-family:"Playfair Display",serif;font-style:italic; }
+    .signature { text-align:right;font-family:"Great Vibes",cursive;font-size:2rem;color:var(--pink); }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="lock" class="screen active">
+      <div class="card">
+        <div class="lock">💗</div>
+        <h1 class="script">Para Abi</h1>
+        <p class="subtitle">Ingresa la fecha mágica para abrir tu carta</p>
+        <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+        <div class="keypad">
+          <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+          <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+          <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+          <button class="key" id="back">⌫</button><button class="key" data-key="0">0</button><button class="key" id="enter">✓</button>
+        </div>
+        <button class="hint" id="hintBtn">¿Necesitas una pista?</button>
+        <div id="hint"></div>
+      </div>
+    </section>
+
+    <section id="envelopeScreen" class="screen">
+      <div class="card">
+        <h2 class="script">Una carta especial</h2>
+        <p class="subtitle">Toca el sello de lacre para abrirla</p>
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Abrir sobre">
+          <div class="body"><div class="flap"></div><div class="seal">A</div><div class="label">Para Abi, con cariño</div></div>
+        </div>
+        <button class="primary" id="openEnvelope">Abrir sobre ✨</button>
+      </div>
+    </section>
+
+    <section id="main" class="screen">
+      <div class="card">
+        <h2 class="script">Feliz Navidad, Abi</h2>
+        <p class="subtitle">Hecha en tu color favorito, pensando en ti</p>
+        <div class="tree-scene">
+          <div class="christmas-tree" aria-label="Arbol de Navidad">
+            <div class="tree-star">★</div>
+            <div class="tree-layer one"></div>
+            <div class="tree-layer two"></div>
+            <div class="tree-layer three"></div>
+            <div class="tree-trunk"></div>
+            <i class="tree-light"></i>
+            <i class="tree-light"></i>
+            <i class="tree-light"></i>
+            <i class="tree-light"></i>
+          </div>
+        </div>
+        <div class="tree-gifts">
+          <button class="gift" data-gift="0" style="--gift:#f2c4d2;--lid:#e9acbf;--ribbon:#fff1f5" aria-label="Abrir regalo: volver a empezar">
+            <span class="gift-bow">🎀</span><span class="gift-name">Volver a empezar</span>
+          </button>
+          <button class="gift" data-gift="1" style="--gift:#b8cdbb;--lid:#91af96;--ribbon:#fff8e8" aria-label="Abrir regalo: tu sonrisa">
+            <span class="gift-bow">🌸</span><span class="gift-name">Tu sonrisa</span>
+          </button>
+          <button class="gift" data-gift="2" style="--gift:#c7a8d3;--lid:#ad89bc;--ribbon:#fff1f5" aria-label="Abrir regalo: un deseo">
+            <span class="gift-bow">✨</span><span class="gift-name">Un deseo</span>
+          </button>
+        </div>
+        <div class="countdown">
+          <div class="time"><strong id="days">00</strong><span>Días</span></div>
+          <div class="time"><strong id="hours">00</strong><span>Horas</span></div>
+          <div class="time"><strong id="mins">00</strong><span>Min</span></div>
+          <div class="time"><strong id="secs">00</strong><span>Seg</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="subtitle" style="font-style:normal;font-weight:700;color:var(--pink);margin:0 0 8px">🎵 Nuestra melodía</p>
+        <div class="music">
+          <div class="disc" id="disc"></div>
+          <div class="music-info">
+            <div class="music-title">Nuestra canción</div>
+            <div class="music-status" id="status">Listo para reproducir</div>
+            <button class="primary" id="play" style="padding:8px 16px;font-size:.84rem">▶ Reproducir</button>
+          </div>
+        </div>
+        <audio id="audio" src="./tiktokio.com1798155808_OJExW29UYWqp8xHVG90W.mp3" loop preload="auto"></audio>
+      </div>
+
+      <div class="card letter">
+        <p>Abi, esta Navidad quería dejarte una pequeña carta llena de cariño.</p>
+        <p>Que los días venideros te encuentren rodeada de calma, risas y personas que sepan cuidar tu corazón.</p>
+        <div class="quote">A veces una canción llega justo cuando hace falta recordar que todavía hay cosas bonitas por vivir.</div>
+        <p>Te deseo una Navidad cálida y un nuevo año lleno de motivos para sonreír.</p>
+        <div class="signature">Con cariño</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modalTitle"></h2>
+      <p id="modalBody"></p>
+      <button class="primary" id="closeModal">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    let pin = "";
+    const expectedPin = "2412";
+    const dots = [...document.querySelectorAll(".dot")];
+
+    document.querySelectorAll("[data-key]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (pin.length < 4) {
+          pin += button.dataset.key;
+          dots[pin.length - 1].classList.add("fill");
+        }
+      });
+    });
+    document.getElementById("back").addEventListener("click", () => {
+      if (pin.length) dots[pin.length - 1].classList.remove("fill");
+      pin = pin.slice(0, -1);
+    });
+    document.getElementById("enter").addEventListener("click", () => {
+      if (pin === expectedPin) showScreen("envelopeScreen");
+      else {
+        pin = "";
+        dots.forEach(dot => dot.classList.remove("fill"));
+        document.getElementById("hint").textContent = "Esa no es la fecha correcta.";
+      }
+    });
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      document.getElementById("hint").textContent = "Piensa en cuatro dígitos especiales: diciembre tiene un día para recordar.";
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+    function openEnvelope() {
+      document.getElementById("envelope").classList.add("open");
+      setTimeout(() => showScreen("main"), 650);
+    }
+    document.getElementById("envelope").addEventListener("click", openEnvelope);
+    document.getElementById("openEnvelope").addEventListener("click", openEnvelope);
+
+    const audio = document.getElementById("audio");
+    const play = document.getElementById("play");
+    const disc = document.getElementById("disc");
+    play.addEventListener("click", async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+          play.textContent = "❚❚ Pausar";
+          disc.classList.add("playing");
+          document.getElementById("status").textContent = "Reproduciendo";
+        } catch (error) {
+          document.getElementById("status").textContent = "No se pudo reproducir el audio";
+        }
+      } else {
+        audio.pause();
+        play.textContent = "▶ Reproducir";
+        disc.classList.remove("playing");
+        document.getElementById("status").textContent = "Pausado";
+      }
+    });
+    audio.addEventListener("ended", () => {
+      play.textContent = "▶ Reproducir";
+      disc.classList.remove("playing");
+    });
+
+    const gifts = [
+      ["Volver a empezar", "Cada nuevo día puede guardarte una oportunidad bonita. Aquí tienes permiso para comenzar de nuevo, despacio y sin miedo."],
+      ["Tu sonrisa", "Hay sonrisas que hacen más cálido cualquier lugar. Espero que siempre encuentres razones suaves para sonreír."],
+      ["Un deseo al destino", "Que lo que hoy sueñas encuentre el camino correcto y que el destino te sorprenda con algo muy bueno."]
+    ];
+    document.querySelectorAll("[data-gift]").forEach(button => {
+      button.addEventListener("click", () => {
+        button.classList.add("opened");
+        const gift = gifts[Number(button.dataset.gift)];
+        document.getElementById("modalTitle").textContent = gift[0];
+        document.getElementById("modalBody").textContent = gift[1] + " ✨";
+        setTimeout(() => document.getElementById("modal").classList.add("open"), 280);
+      });
+    });
+    document.getElementById("closeModal").addEventListener("click", () => document.getElementById("modal").classList.remove("open"));
+    document.getElementById("modal").addEventListener("click", event => {
+      if (event.target.id === "modal") event.target.classList.remove("open");
+    });
+
+    function countdown() {
+      const now = new Date();
+      let year = now.getFullYear();
+      let target = new Date(year, 11, 25);
+      if (now > target) target = new Date(year + 1, 11, 25);
+      const diff = target - now;
+      document.getElementById("days").textContent = String(Math.floor(diff / 86400000)).padStart(2,"0");
+      document.getElementById("hours").textContent = String(Math.floor(diff / 3600000) % 24).padStart(2,"0");
+      document.getElementById("mins").textContent = String(Math.floor(diff / 60000) % 60).padStart(2,"0");
+      document.getElementById("secs").textContent = String(Math.floor(diff / 1000) % 60).padStart(2,"0");
+    }
+    countdown();
+    setInterval(countdown, 1000);
+  </script>
+</body>
+</html>
